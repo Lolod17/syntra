@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "isolatedModules": true
+  },
+  "include": ["src", "static/dashboard/src/domain", "static/dashboard/src/data/contract.ts", "static/dashboard/src/data/repository.ts"],
+  "exclude": ["static/dashboard/src/**/*.test.ts"]
+}

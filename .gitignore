@@ -1,0 +1,8 @@
+node_modules
+build
+.DS_Store
+
+# Local only
+.claude/
+design/
+*.log

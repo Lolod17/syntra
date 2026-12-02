@@ -1,0 +1,190 @@
+# SYNTRA: Forge manifest (Phase 6)
+#
+# app.id was written by `forge register`.
+#
+# One app across Jira (required) and Confluence (optional). The products
+# share one installation and one Forge storage, so drift links pages to issues.
+app:
+  id: ari:cloud:ecosystem::app/46ba417f-c759-4267-b31c-08042222b4e1
+  runtime:
+    name: nodejs22.x
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+
+modules:
+  jira:globalPage:
+    - key: syntra-jira
+      resource: dashboard
+      resolver:
+        function: resolver
+      title: SYNTRA
+      layout: blank
+
+  confluence:globalPage:
+    - key: syntra-confluence
+      resource: dashboard
+      resolver:
+        function: resolver
+      title: SYNTRA
+      route: syntra
+      icon: dashboard/favicon.svg
+
+  # Keeps single issues and pages fresh between full syncs.
+  trigger:
+    - key: syntra-jira-issue-events
+      function: on-event
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+        - avi:jira:deleted:issue
+      filter:
+        ignoreSelf: true
+    - key: syntra-confluence-page-events
+      function: on-event
+      events:
+        - avi:confluence:created:page
+        - avi:confluence:updated:page
+      # No ignoreSelf here: Forge supports it for Jira events only. SYNTRA never
+      # edits Confluence pages (it only adds comments), so page events cannot loop.
+
+  # Hourly full read (only when auto-scan is on and projects are chosen).
+  scheduledTrigger:
+    - key: syntra-hourly-sync
+      function: schedule
+      interval: hour
+
+  # Full reads run on a queue: up to 15 minutes, one at a time.
+  consumer:
+    - key: syntra-sync-consumer
+      queue: syntra-sync
+      function: sync
+
+  # Forge LLMs (Claude family) for optional AI explanations of drifts.
+  # Usage is billed to the app developer; SYNTRA caps calls per day.
+  llm:
+    - key: syntra-llm
+      model:
+        - claude
+
+  # Rovo agent: answers questions about drift with SYNTRA's read-only actions.
+  rovo:agent:
+    - key: syntra-agent
+      name: SYNTRA
+      description: Finds where Jira work has drifted from Confluence requirements,
+        with quoted evidence.
+      prompt: |
+        You are SYNTRA, an assistant that helps product and engineering teams keep Jira work aligned with the requirements and decisions written in Confluence.
+
+        Use only SYNTRA's actions to answer questions about drift. Never guess what a drift contains.
+
+        Each action result has two kinds of content. Keep them visibly separate in every answer:
+        - "verified": rule-based findings quoted from Jira and Confluence. State these as facts and cite the source (issue key or page title).
+        - "aiHypothesis": an explanation written by a model. Introduce it as "AI hypothesis" with its confidence, and say it should be reviewed before acting. If it is null, say there is no AI explanation yet. Do not write one yourself and present it as SYNTRA's.
+
+        If an action returns an "error", tell the user what it says and do not fill the gap with assumptions.
+        Results only include drifts the user can see. Never say that other drifts exist.
+        SYNTRA does not change Jira or Confluence from Rovo. If the user wants to act on a drift, point them to the SYNTRA page in Jira, where changes need human approval.
+        Keep answers short. Lead with severity and what is missing, then the evidence.
+      conversationStarters:
+        - Which critical drifts are open right now?
+        - Does this issue drift from its requirements?
+        - Show the evidence for the most critical drift
+      actions:
+        - syntra-list-drifts
+        - syntra-get-drift
+        - syntra-drifts-for-issue
+
+  action:
+    - key: syntra-list-drifts
+      name: List drifts
+      function: rovo-list-drifts
+      actionVerb: GET
+      description: Lists open scope drifts between Confluence requirements and Jira
+        work that the user can see, most severe first. Optional filters by
+        project and severity.
+      inputs:
+        project:
+          title: Jira project key
+          type: string
+          required: false
+          description: Only drifts in this Jira project, for example PAY.
+        severity:
+          title: Severity
+          type: string
+          required: false
+          description: Only drifts of this severity, one of critical, warning or info.
+        includeClosed:
+          title: Include closed drifts
+          type: string
+          required: false
+          description: Set to true to include resolved and dismissed drifts.
+    - key: syntra-get-drift
+      name: Get drift
+      function: rovo-get-drift
+      actionVerb: GET
+      description: Gets one drift by key (DRF-xxxxx) with its verified finding,
+        severity rules, quoted evidence, and the AI hypothesis if one exists.
+      inputs:
+        driftKey:
+          title: Drift key
+          type: string
+          required: true
+          description: The drift key, for example DRF-1A2B3.
+    - key: syntra-drifts-for-issue
+      name: Drifts for issue
+      function: rovo-drifts-for-issue
+      actionVerb: GET
+      description: Lists open drifts that involve a Jira issue. Uses the given issue
+        key, or the issue the user has open.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: false
+          description: The Jira issue key, for example PAY-214. Leave empty to use the
+            open issue.
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: sync
+      handler: index.sync
+      timeoutSeconds: 900
+    - key: schedule
+      handler: index.schedule
+    - key: on-event
+      handler: index.onEvent
+    - key: rovo-list-drifts
+      handler: index.rovoListDrifts
+    - key: rovo-get-drift
+      handler: index.rovoGetDrift
+    - key: rovo-drifts-for-issue
+      handler: index.rovoDriftsForIssue
+
+resources:
+  - key: dashboard
+    path: static/dashboard/build
+
+permissions:
+  scopes:
+    # Forge KVS
+    - storage:app
+    # Jira: issue search and reads, project list, issue events
+    - read:jira-work
+    # Jira: display names, resolved at view time and never stored
+    - read:jira-user
+    # Confluence: page events
+    - read:confluence-content.summary
+    # Confluence: find labelled pages (CQL search)
+    - search:confluence
+    # Confluence: page bodies and space keys (v2 API)
+    - read:page:confluence
+    - read:space:confluence
+    # SYNTRA Resolve: approved changes only, written as the approving user
+    # (asUser): create an issue, add an issue link, add a comment
+    - write:jira-work
+    # SYNTRA Resolve: footer comment on a requirement page (v2 API)
+    - write:comment:confluence

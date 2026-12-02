@@ -1,0 +1,176 @@
+/* ==========================================================================
+   "Gradient cards": rounded, raised cards with a slight 3D lift, and a set
+   of deep gradient "art" cards for the headline numbers and the drift hero.
+   Pure CSS (gradients, shadows, transforms): no images, no data: URIs, so it
+   stays inside the Forge Custom UI content security policy.
+   Art colour follows meaning: critical = coral, warning = amber,
+   info = violet, accent = blue, ink = neutral graphite-teal.
+   ========================================================================== */
+:root {
+  --card-radius: 18px;
+  --card-border: rgba(29, 29, 31, 0.08);
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(29, 29, 31, 0.05), 0 14px 34px -18px rgba(29, 29, 31, 0.22);
+  --card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 4px rgba(29, 29, 31, 0.06), 0 26px 50px -22px rgba(29, 29, 31, 0.34);
+  --art-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 22px 44px -20px rgba(20, 10, 60, 0.55);
+}
+:root[data-syntra-theme='dark'] {
+  --card-border: rgba(255, 255, 255, 0.08);
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.5), 0 16px 36px -18px rgba(0, 0, 0, 0.8);
+  --card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 6px rgba(0, 0, 0, 0.55), 0 28px 54px -20px rgba(0, 0, 0, 0.9);
+  --art-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 24px 50px -18px rgba(0, 0, 0, 0.95);
+}
+
+/* ---- Raised cards everywhere (replaces the hairline rules) ---- */
+.card {
+  background: var(--surface-1); border: 1px solid var(--card-border); border-radius: var(--card-radius);
+  padding: var(--s-5); box-shadow: var(--card-shadow);
+}
+.card--flush { padding: 0; overflow: hidden; }
+.card--hypothesis { border: 1px dashed var(--hypothesis-line); background: linear-gradient(var(--hypothesis-soft), transparent 160px), var(--surface-1); }
+.insight, .evidence__item, .story__quote, .scope, .change, .integration { border-radius: 12px; }
+.detail-head { border-bottom: 0; }
+
+/* ---- Inbox rows become small floating cards ---- */
+.inbox__rows { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+.inbox__row {
+  border: 1px solid var(--card-border); border-radius: 14px; background: var(--surface-1);
+  box-shadow: var(--card-shadow); overflow: hidden;
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background var(--dur);
+}
+.inbox__row::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: linear-gradient(180deg, #8b7bff, #3d2fd1);
+}
+.inbox__row--critical::before { background: linear-gradient(180deg, #ff9a7a, #c9302c); }
+.inbox__row--warning::before { background: linear-gradient(180deg, #ffd27a, #d9731a); }
+.inbox__row:hover { background: var(--surface-1); box-shadow: var(--card-shadow-hover); transform: translateY(-1px); }
+.inbox__row.is-selected { background: var(--surface-1); box-shadow: 0 0 0 2px var(--accent), var(--card-shadow-hover); }
+.inbox__row.is-selected::before, .inbox__row--critical.is-selected::before, .inbox__row--warning.is-selected::before { width: 4px; }
+.inbox__row--critical.is-selected::before { background: linear-gradient(180deg, #ff9a7a, #c9302c); }
+.inbox__row--warning.is-selected::before { background: linear-gradient(180deg, #ffd27a, #d9731a); }
+
+/* ---- Art cards ---- */
+.art {
+  --art-glow: #8b7bff; --art-mid: #3d2fd1; --art-deep: #120d3f;
+  position: relative; isolation: isolate; overflow: hidden;
+  color: #fff; border: 0; border-radius: var(--card-radius);
+}
+/* Listed with the stronger selectors that would otherwise repaint it */
+.art, .stat.art:hover, .story-pane .detail-head.art {
+  background:
+    radial-gradient(75% 85% at 92% 0%, var(--art-glow) 0%, transparent 62%),
+    radial-gradient(70% 90% at 0% 100%, var(--art-deep) 0%, transparent 70%),
+    linear-gradient(155deg, var(--art-mid) 0%, var(--art-deep) 100%);
+}
+.art {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.08), var(--art-shadow);
+  transform: perspective(900px) rotateX(0deg) rotateY(0deg);
+  transition: transform 260ms var(--ease), box-shadow 260ms var(--ease);
+}
+/* Light ribbons sweeping across the card, like a lit fold */
+.art::before {
+  content: ''; position: absolute; z-index: -1; inset: -30% -20% auto 25%; height: 140%;
+  background:
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.28), transparent) 0 0 / 100% 100%,
+    repeating-linear-gradient(115deg, transparent 0 26px, rgba(255, 255, 255, 0.07) 26px 28px);
+  transform: rotate(-18deg); filter: blur(1px); opacity: 0.9; pointer-events: none;
+}
+/* Bottom shade keeps text on the card readable */
+.art::after {
+  content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.34) 100%);
+}
+.art--critical { --art-glow: #f2714f; --art-mid: #c22f2a; --art-deep: #3a0810; }
+.art--warning  { --art-glow: #cf7c1f; --art-mid: #b85512; --art-deep: #3a1704; }
+.art--info     { --art-glow: #7a68f2; --art-mid: #3d2fd1; --art-deep: #120d3f; }
+.art--accent   { --art-glow: #3f95ee; --art-mid: #1f56d6; --art-deep: #0a1640; }
+.art--ink      { --art-glow: #2e9a8d; --art-mid: #16454a; --art-deep: #0a1416; }
+
+a.art:hover, .art.is-tilt:hover { transform: perspective(900px) rotateX(5deg) rotateY(-6deg) translateY(-3px); }
+@media (prefers-reduced-motion: reduce) {
+  .art, .inbox__row { transition: none; }
+  a.art:hover, .art.is-tilt:hover, .inbox__row:hover { transform: none; }
+}
+
+/* Everything inside an art card reads in white */
+.art :is(.t-2, .t-3, .mono, .stat__label, .stat__foot, .card__subtitle, .field-index, .detail-head__note, .status, .link) { color: rgba(255, 255, 255, 0.82); }
+.art :is(.card__title, .stat__value, .detail-head__title, .risk-big span, .risk-factors .mono) { color: #fff; }
+.art .field-index { border-bottom-color: rgba(255, 255, 255, 0.28); }
+.art .status svg { color: #fff; }
+.art :is(.badge, .prov) { color: #fff; background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.3); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); backdrop-filter: blur(6px); }
+.art .btn--secondary, .art .btn--ghost { color: #fff; background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.32); }
+.art .btn--secondary:hover:not(:disabled), .art .btn--ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.22); }
+.art .btn--primary { background: #fff; color: #111114; }
+.art .btn--primary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.88); }
+.art :focus-visible { outline-color: #fff; }
+
+/* Overview numbers: big, indexed like 01 / 02 / 03 */
+.grid--stats { counter-reset: stat; }
+.stat.art { padding: var(--s-5); min-height: 176px; justify-content: flex-end; }
+.stat.art:hover { border-color: transparent; }
+.stat.art .stat__label { order: 2; }
+.stat.art .stat__value { order: 1; font-size: 56px; margin-bottom: auto; padding-bottom: var(--s-4); }
+.stat.art .stat__foot { order: 3; }
+.stat.art .stat__value::before {
+  counter-increment: stat; content: counter(stat, decimal-leading-zero);
+  display: block; font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.7); margin-bottom: var(--s-3);
+}
+
+/* Drift hero */
+.detail-head.art { padding: var(--s-5) var(--s-6) var(--s-6); gap: 14px; }
+.story-pane .detail-head.art { padding-bottom: var(--s-6); }
+
+/* Risk card */
+.risk-card .risk-factors li { border-top-color: rgba(255, 255, 255, 0.16); color: rgba(255, 255, 255, 0.86); }
+.risk-card .risk-big { color: rgba(255, 255, 255, 0.75); }
+
+@media (max-width: 640px) {
+  .stat.art { min-height: 140px; padding: var(--s-4); }
+  .stat.art .stat__value { font-size: 40px; }
+  .detail-head.art { padding: var(--s-4); }
+}
+
+/* ==========================================================================
+   Ambient glow: large, soft colour washes fixed behind the whole app so the
+   page is not flat black or white. Same hues as the art cards, kept faint so
+   text on the page stays on a calm field. Pure CSS gradients.
+   ========================================================================== */
+:root {
+  --glow-violet: rgba(122, 104, 242, 0.32);
+  --glow-coral: rgba(242, 113, 79, 0.2);
+  --glow-teal: rgba(46, 154, 141, 0.22);
+  --glow-blue: rgba(63, 149, 238, 0.18);
+  --glass: rgba(245, 245, 247, 0.72);
+  --glass-strong: rgba(245, 245, 247, 0.86);
+  --card-bg: rgba(251, 251, 253, 0.8);
+}
+:root[data-syntra-theme='dark'] {
+  --glow-violet: rgba(122, 104, 242, 0.4);
+  --glow-coral: rgba(242, 113, 79, 0.18);
+  --glow-teal: rgba(46, 154, 141, 0.24);
+  --glow-blue: rgba(63, 149, 238, 0.18);
+  --glass: rgba(12, 12, 14, 0.66);
+  --glass-strong: rgba(12, 12, 14, 0.82);
+  --card-bg: rgba(20, 20, 24, 0.74);
+}
+
+.shell { position: relative; isolation: isolate; }
+.shell::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(55vw 45vw at 8% -6%, var(--glow-violet), transparent 70%),
+    radial-gradient(45vw 40vw at 100% 18%, var(--glow-coral), transparent 70%),
+    radial-gradient(50vw 45vw at 78% 108%, var(--glow-teal), transparent 70%),
+    radial-gradient(40vw 35vw at 0% 85%, var(--glow-blue), transparent 70%);
+}
+
+/* Sticky bars become frosted glass so the glow shows through */
+.topnav, .inbox__head { background: var(--glass); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); }
+.sample-strip { background: var(--glass-strong); }
+
+/* Cards float on the glow, slightly see-through */
+.card:not(.art), .inbox__row, .inbox__row:hover, .inbox__row.is-selected {
+  background: var(--card-bg); backdrop-filter: blur(20px) saturate(1.3); -webkit-backdrop-filter: blur(20px) saturate(1.3);
+}
+.card--hypothesis { background: linear-gradient(var(--hypothesis-soft), transparent 160px), var(--card-bg); }

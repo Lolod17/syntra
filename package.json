@@ -1,0 +1,32 @@
+{
+  "name": "syntra-forge",
+  "version": "0.2.0",
+  "private": true,
+  "description": "SYNTRA Forge app: resolvers, storage and (later) ingestion, detection and sync.",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "forge lint",
+    "build:ui": "npm --prefix static/dashboard run build",
+    "check": "npm run typecheck && npm test && npm run build:ui && npm --prefix static/dashboard test && npm run validate:manifest",
+    "validate:manifest": "node scripts/validate-manifest.cjs"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.1",
+    "@forge/events": "^3.0.11",
+    "@forge/kvs": "^2.1.3",
+    "@forge/llm": "^1.1.0",
+    "@forge/resolver": "^2.0.2"
+  },
+  "devDependencies": {
+    "@forge/cli": "^16.0.0",
+    "@types/node": "^22.20.7",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  }
+}

@@ -1,0 +1,178 @@
+/*
+ * SYNTRA design tokens: "Field notes".
+ * A spec-sheet look: light tile background, near-black ink, hairline rules,
+ * mono captions, one action blue. Status colours only where they carry meaning.
+ * Every component reads from these variables; nothing hard-codes a color.
+ */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #f5f5f7;
+  --surface-1: #fbfbfd;
+  --surface-2: #ececf0;
+  --surface-3: #e3e3e8;
+  --surface-hover: #ededf1;
+  --overlay: rgba(29, 29, 31, 0.4);
+
+  /* Lines */
+  --border: #dcdce1;
+  --border-strong: #c2c2c8;
+  --border-focus: #0066cc;
+  --rule: #1d1d1f;
+  --contour: rgba(29, 29, 31, 0.07);
+
+  /* Ink */
+  --text: #1d1d1f;
+  --text-2: #424245;
+  --text-3: #67676c;
+  --text-inverse: #ffffff;
+
+  /* Action blue */
+  --accent: #0066cc;
+  --accent-hover: #0071e3;
+  --accent-soft: rgba(0, 102, 204, 0.08);
+  --accent-line: rgba(0, 102, 204, 0.35);
+
+  /* Neutral secondary */
+  --slate-300: #c7c7cc;
+  --slate-400: #8e8e93;
+  --slate-500: #6e6e73;
+  --slate-700: #3a3a3c;
+
+  /* Status: reserved, always paired with icon + label */
+  --critical: #c4291c;
+  --critical-soft: rgba(196, 41, 28, 0.08);
+  --critical-line: rgba(196, 41, 28, 0.35);
+  --warning: #935400;
+  --warning-soft: rgba(201, 125, 0, 0.1);
+  --warning-line: rgba(147, 84, 0, 0.32);
+  --info: #424245;
+  --info-soft: rgba(29, 29, 31, 0.05);
+  --info-line: rgba(29, 29, 31, 0.2);
+  --success: #1d7a3a;
+  --success-soft: rgba(29, 122, 58, 0.09);
+
+  /* Chart fills (non-text) */
+  --chart-critical: #e0442f;
+  --chart-warning: #e6b000;
+  --chart-info: #8e8e93;
+
+  /* Provenance */
+  --verified: #1d7a3a;
+  --verified-soft: rgba(29, 122, 58, 0.08);
+  --verified-line: rgba(29, 122, 58, 0.32);
+  --hypothesis: #6440c4;
+  --hypothesis-soft: rgba(100, 64, 196, 0.06);
+  --hypothesis-line: rgba(100, 64, 196, 0.35);
+
+  /* Source kinds */
+  --jira: #2456c9;
+  --confluence: #0b7a6b;
+  --decision: #8a6100;
+
+  /* Type */
+  --font-sans: 'Geist', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-base: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 26px;
+  --fs-3xl: 34px;
+
+  /* Space (4px grid) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 0;
+
+  --shadow-pop: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 18px 40px -12px rgba(0, 0, 0, 0.18);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur: 140ms;
+
+  --sidebar-w: 236px;
+  --topbar-h: 52px;
+}
+
+/*
+ * Dark field notes. Same structure, graphite paper and soft white ink.
+ * Chosen by the theme switch (or the system / Jira setting) via
+ * data-syntra-theme on <html>; each value is its own step, not an inversion.
+ */
+:root[data-syntra-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0c0c0e;
+  --surface-1: #121215;
+  --surface-2: #1a1a1f;
+  --surface-3: #232329;
+  --surface-hover: #1c1c21;
+  --overlay: rgba(4, 4, 6, 0.72);
+
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-focus: #2997ff;
+  --rule: rgba(237, 237, 240, 0.55);
+  --contour: rgba(255, 255, 255, 0.05);
+
+  --text: #ededf0;
+  --text-2: #b4b4bc;
+  --text-3: #8e8e98;
+  --text-inverse: #0c0c0e;
+
+  --accent: #2997ff;
+  --accent-hover: #47a6ff;
+  --accent-soft: rgba(41, 151, 255, 0.12);
+  --accent-line: rgba(41, 151, 255, 0.4);
+
+  --slate-300: #c4c4cc;
+  --slate-400: #8e8e98;
+  --slate-500: #5d5d66;
+  --slate-700: #2e2e35;
+
+  --critical: #ff8577;
+  --critical-soft: rgba(255, 133, 119, 0.12);
+  --critical-line: rgba(255, 133, 119, 0.38);
+  --warning: #e9c46a;
+  --warning-soft: rgba(233, 196, 106, 0.1);
+  --warning-line: rgba(233, 196, 106, 0.32);
+  --info: #b4b4bc;
+  --info-soft: rgba(255, 255, 255, 0.05);
+  --info-line: rgba(255, 255, 255, 0.16);
+  --success: #8fd9b0;
+  --success-soft: rgba(143, 217, 176, 0.1);
+
+  --chart-critical: #ff8577;
+  --chart-warning: #e9c46a;
+  --chart-info: #6e6e78;
+
+  --verified: #8fd9b0;
+  --verified-soft: rgba(143, 217, 176, 0.1);
+  --verified-line: rgba(143, 217, 176, 0.35);
+  --hypothesis: #b5b0ff;
+  --hypothesis-soft: rgba(181, 176, 255, 0.07);
+  --hypothesis-line: rgba(181, 176, 255, 0.35);
+
+  --jira: #8fb4ff;
+  --confluence: #7fd6c8;
+  --decision: #e5c07b;
+
+  --shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 40px -8px rgba(0, 0, 0, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur: 0ms;
+  }
+}
