@@ -36,7 +36,7 @@ You agree to:
 ## 5. Your data
 
 - Your content stays yours.
-- SYNTRA processes it only to provide the app, as described in the Privacy Policy: ‹privacy policy URL›.
+- SYNTRA processes it only to provide the app, as described in the Privacy Policy: https://github.com/Lolod17/syntra/blob/main/docs/PRIVACY.md.
 - We do not claim ownership of your content and do not use it to train models.
 
 ## 6. Intellectual property

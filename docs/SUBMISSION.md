@@ -60,7 +60,7 @@ Atlassian Forge, Forge KVS, Forge LLMs, Rovo, Jira REST API v3, Confluence REST 
 
 - Video (public YouTube, under 5 minutes): ‹url›
 - Installation link (Developer console, then Distribution): ‹url›
-- Source: ‹repo url›
+- Source: https://github.com/Lolod17/syntra
 
 ## Testing instructions for judges
 
