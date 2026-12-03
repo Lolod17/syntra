@@ -13,13 +13,16 @@ export function forgeLlm(model = EXPLAIN_MODEL): LlmClient {
       const { chat } = await import(/* webpackMode: "eager" */ '@forge/llm');
       const res = await chat({
         model,
-        max_completion_tokens: 400,
+        max_completion_tokens: 600,
         messages: [
           { role: 'system', content: system },
           { role: 'user', content: user },
         ],
       });
-      const content = res.choices?.[0]?.message?.content;
+      const choice = res.choices?.[0];
+      // Content-free diagnostics: why the model stopped, if not normally.
+      if (choice?.finish_reason && !['stop', 'end_turn'].includes(choice.finish_reason)) console.warn('[syntra] Forge LLM finish_reason', choice.finish_reason);
+      const content = choice?.message?.content;
       if (typeof content === 'string') return content;
       return (content ?? []).map((p) => p.text).join('');
     },

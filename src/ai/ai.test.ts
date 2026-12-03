@@ -50,6 +50,33 @@ describe('explanation prompt and output checks', () => {
     expect(() => parseExplanation(reply('PAY-999 already added PayPal.'), d, SCENARIO_NOW, 'm')).toThrow(/PAY-999/);
   });
 
+  it('reads JSON in a code fence or with raw line breaks inside the text', () => {
+    const d = paypalDrift();
+    expect(parseExplanation('```json\n' + reply('PAY-214 lacks PayPal.') + '\n```', d, SCENARIO_NOW, 'm').text).toBe('PAY-214 lacks PayPal.');
+    expect(parseExplanation('{"explanation": "PayPal is missing.\nIt may have been deferred.", "confidence": 0.4}', d, SCENARIO_NOW, 'm').text).toBe('PayPal is missing. It may have been deferred.');
+  });
+
+  it('gives a content-free reason when a reply is unreadable', () => {
+    const d = paypalDrift();
+    try {
+      parseExplanation('PayPal is missing.', d, SCENARIO_NOW, 'm');
+      expect.unreachable();
+    } catch (e) {
+      expect((e as ExplanationRejected).detail).toBe('not JSON (18 chars)');
+    }
+  });
+
+  it('retries once after an unreadable reply, but not after a grounding failure', async () => {
+    let n = 0;
+    const flaky = fakeLlm(() => (++n === 1 ? 'Sure! PayPal is missing.' : reply('PayPal is missing from PAY-214.')));
+    await expect(explainDrift(flaky.llm, paypalDrift(), SCENARIO_NOW)).resolves.toMatchObject({ text: 'PayPal is missing from PAY-214.' });
+    expect(flaky.calls).toHaveLength(2);
+
+    const ungrounded = fakeLlm(reply('PAY-999 already added PayPal.'));
+    await expect(explainDrift(ungrounded.llm, paypalDrift(), SCENARIO_NOW)).rejects.toThrow(/PAY-999/);
+    expect(ungrounded.calls).toHaveLength(1);
+  });
+
   it('does not explain drifts without a rule-based finding', async () => {
     const d = { ...paypalDrift(), finding: undefined };
     await expect(explainDrift(fakeLlm().llm, d, SCENARIO_NOW)).rejects.toThrow(ExplanationRejected);
@@ -110,7 +137,7 @@ describe('automatic explanations after detection', () => {
     const store = new MemoryStore();
     await seed(store, drifts);
     let n = 0;
-    const { llm, calls } = fakeLlm(() => (++n === 2 ? 'not json' : reply('PayPal is missing from PAY-214.')));
+    const { llm, calls } = fakeLlm(() => (++n === 2 ? reply('PAY-999 added PayPal.') : reply('PayPal is missing from PAY-214.')));
     const written = await svcFor(store, llm).autoExplain();
 
     expect(calls).toHaveLength(AUTO_EXPLAIN_PER_RUN);

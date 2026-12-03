@@ -26,7 +26,28 @@ export interface LlmClient {
   complete(system: string, user: string): Promise<string>;
 }
 
-export class ExplanationRejected extends Error {}
+export class ExplanationRejected extends Error {
+  /** A content-free reason for the logs, e.g. "not JSON (212 chars)". Never holds model output. */
+  constructor(message: string, readonly detail?: string) {
+    super(message);
+  }
+}
+
+/** Pulls the JSON object out of a reply, tolerating code fences and raw line breaks inside strings. */
+function readJson(raw: string): unknown {
+  const json = /\{[\s\S]*\}/.exec(raw.replace(/```(?:json)?/gi, ''))?.[0];
+  if (!json) return undefined;
+  try {
+    return JSON.parse(json);
+  } catch {
+    // Models sometimes put real line breaks inside the string. Whitespace is collapsed later anyway.
+    try {
+      return JSON.parse(json.replace(/[\r\n\t]+/g, ' '));
+    } catch {
+      return undefined;
+    }
+  }
+}
 
 const SYSTEM = `You explain scope drift for SYNTRA, a tool for product and engineering teams.
 A rule-based check has already established the facts below. Your job is to explain them, not to find new ones.
@@ -65,15 +86,11 @@ const ISSUE_KEY = /\b[A-Z][A-Z0-9_]{1,9}-[1-9][0-9]{0,6}\b/g;
 
 /** Parses and checks the model's reply. Throws ExplanationRejected when it is unusable. */
 export function parseExplanation(raw: string, d: Drift, now: string, model: string): AiExplanation {
-  const json = /\{[\s\S]*\}/.exec(raw)?.[0];
-  let parsed: unknown;
-  try {
-    parsed = json ? JSON.parse(json) : undefined;
-  } catch {
-    parsed = undefined;
+  const o = readJson(raw) as { explanation?: unknown; confidence?: unknown } | undefined;
+  if (!o || typeof o.explanation !== 'string' || !o.explanation.trim()) {
+    const detail = `${!raw.trim() ? 'empty reply' : !o ? 'not JSON' : 'no explanation field'} (${raw.length} chars)`;
+    throw new ExplanationRejected('The model did not return an explanation.', detail);
   }
-  const o = parsed as { explanation?: unknown; confidence?: unknown } | undefined;
-  if (!o || typeof o.explanation !== 'string' || !o.explanation.trim()) throw new ExplanationRejected('The model did not return an explanation.');
   const text = o.explanation.replace(/\s+/g, ' ').trim();
   if (text.length > MAX_EXPLANATION_CHARS) throw new ExplanationRejected('The explanation was too long.');
 
@@ -91,8 +108,14 @@ export function parseExplanation(raw: string, d: Drift, now: string, model: stri
 
 export async function explainDrift(llm: LlmClient, d: Drift, now: string): Promise<AiExplanation> {
   if (!d.finding) throw new ExplanationRejected('Only rule-based drifts can be explained.');
-  const raw = await llm.complete(SYSTEM, buildPrompt(d));
-  return parseExplanation(raw, d, now, llm.model);
+  const prompt = buildPrompt(d);
+  try {
+    return parseExplanation(await llm.complete(SYSTEM, prompt), d, now, llm.model);
+  } catch (e) {
+    // One retry when the reply was unreadable. A grounding failure is not retried.
+    if (!(e instanceof ExplanationRejected) || !e.detail) throw e;
+    return parseExplanation(await llm.complete(SYSTEM, prompt), d, now, llm.model);
+  }
 }
 
 /** True when a drift needs a (new) explanation. */

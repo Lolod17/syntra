@@ -380,7 +380,7 @@ export class SyntraService {
         explanation = await writeExplanation(this.opts.llm, drift, this.clock().toISOString());
       } catch (e) {
         if (e instanceof ExplanationRejected) {
-          console.warn('[syntra] explanation rejected', e.message);
+          console.warn('[syntra] explanation rejected', e.message, e.detail ?? '');
           throw new DomainError('SYNTRA could not produce an explanation that stays within the evidence. The verified finding is unaffected.');
         }
         console.error('[syntra] Forge LLM call failed', e);
@@ -416,7 +416,7 @@ export class SyntraService {
         const explanation = await writeExplanation(this.opts.llm, d, this.clock().toISOString());
         if (await this.saveExplanation(d.id, explanation)) written++;
       } catch (e) {
-        console.warn('[syntra] auto-explain skipped', d.key, e instanceof Error ? e.message : e);
+        console.warn('[syntra] auto-explain skipped', d.key, e instanceof Error ? e.message : e, e instanceof ExplanationRejected ? (e.detail ?? '') : '');
       }
     }
     if (written) await this.appendActivity([{ ...this.syntraEvent('drift.explained', `wrote AI explanations for ${written} ${written === 1 ? 'drift' : 'drifts'}. They are hypotheses; review before acting.`) }]);
