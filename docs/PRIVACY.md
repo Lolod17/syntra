@@ -54,6 +54,16 @@ We do not sell the data, use it for advertising, or use it to train models.
 - Changes that SYNTRA makes in Jira or Confluence (a new issue, an issue link or a comment) are made only after a person approves them. They are made as that person and with that person's permissions.
 - SYNTRA never edits or deletes existing content.
 
+## App logs
+
+SYNTRA writes short operational logs to Atlassian's Forge logging service. They record:
+
+- when background jobs start and finish;
+- errors such as failed API calls, including the HTTP status and the API path, which can contain an issue key or page ID;
+- drift keys when an AI explanation is skipped.
+
+The logs do not contain names, email addresses or page or issue text. We use them only to troubleshoot the app, and Atlassian keeps them under its own retention rules. Site admins can turn off the vendor's access to these logs, or view and download them, at admin.atlassian.com.
+
 ## Personal data reporting and closed accounts
 
 Once a day, SYNTRA reports the account IDs it stores to Atlassian's personal data reporting API. If Atlassian reports that an account has been closed, SYNTRA removes that ID from every record, and the record is then attributed to "Atlassian user".
