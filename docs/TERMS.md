@@ -1,10 +1,8 @@
 # SYNTRA Terms of Service
 
-> **Draft. Not legal advice.** Fill in the ‹placeholders› and have it reviewed before you publish it.
+Last updated: 3 December 2026
 
-Last updated: ‹date›
-
-These terms govern your use of SYNTRA ("the app"), an Atlassian Forge app for Jira and Confluence provided by ‹provider name› ("we"). By installing or using the app, you agree to these terms. If you install the app on behalf of an organization, you confirm that you are authorized to accept these terms for it.
+These terms govern your use of SYNTRA ("the app"), an Atlassian Forge app for Jira and Confluence provided by Lolod17, an independent developer ("we"). By installing or using the app, you agree to these terms. If you install the app on behalf of an organization, you confirm that you are authorized to accept these terms for it.
 
 ## 1. The app
 
@@ -41,7 +39,7 @@ You agree to:
 
 ## 6. Intellectual property
 
-The app, including its code and design, is owned by ‹provider name› or its licensors. These terms do not transfer any ownership to you. Bundled third-party components keep their own licenses. For example, the Geist fonts are licensed under the SIL Open Font License.
+The app, including its code and design, is owned by Lolod17 or their licensors. These terms do not transfer any ownership to you. Bundled third-party components keep their own licenses. For example, the Geist fonts are licensed under the SIL Open Font License.
 
 ## 7. Disclaimer of warranties
 
@@ -49,7 +47,7 @@ To the extent permitted by law, the app is provided without warranties of any ki
 
 ## 8. Limitation of liability
 
-To the extent permitted by law, we are not liable for any indirect, incidental, special, consequential or punitive damages, or for any loss of data, profits or business, that arises from your use of the app. Our total liability for any claim is limited to ‹amount, e.g. USD 0 for a free app / the amount you paid›.
+To the extent permitted by law, we are not liable for any indirect, incidental, special, consequential or punitive damages, or for any loss of data, profits or business, that arises from your use of the app. Our total liability for any claim is limited to the amount you paid for the app, which is zero while the app is free.
 
 ## 9. Ending use
 
@@ -62,8 +60,8 @@ We may update these terms. The date at the top shows the latest version. If you 
 
 ## 11. Governing law
 
-These terms are governed by the laws of ‹jurisdiction›.
+These terms are governed by the laws of the Republic of Indonesia.
 
 ## 12. Contact
 
-‹contact email or support URL›
+Open an issue at https://github.com/Lolod17/syntra/issues.

@@ -1,10 +1,8 @@
 # SYNTRA Privacy Policy
 
-> **Draft. Not legal advice.** Fill in the ‹placeholders› and have it reviewed before you publish it.
+Last updated: 3 December 2026
 
-Last updated: ‹date›
-
-SYNTRA ("the app") is an Atlassian Forge app for Jira and Confluence. It is provided by ‹provider name› ("we"). This policy explains what data the app handles, where that data lives, and how it is removed.
+SYNTRA ("the app") is an Atlassian Forge app for Jira and Confluence. It is provided by Lolod17, an independent developer ("we"). This policy explains what data the app handles, where that data lives, and how it is removed.
 
 ## Summary
 
@@ -78,4 +76,4 @@ We will update this page when the app's data handling changes and revise the dat
 
 ## Contact
 
-‹contact email or support URL›
+Open an issue at https://github.com/Lolod17/syntra/issues.
